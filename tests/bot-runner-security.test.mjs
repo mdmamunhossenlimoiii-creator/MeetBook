@@ -32,6 +32,13 @@ test('Runner skips mismatched built-in role metadata and uses canonical emoji/pe
   assert.equal(runner.includes('fs.patch(`users/${d.id}'), false, 'role audit must never rewrite live bot profiles');
 });
 
+test('Runner filters generated comments for role relevance and recent repetition', () => {
+  assert.match(runner, /selectSafeCommentText/);
+  assert.match(runner, /generatedComment = DRY \? baseComment\.text : await generateText/);
+  assert.match(runner, /commentText = selectSafeCommentText\(\{ bot, candidate: generatedComment, fallback: baseComment\.text, used: usedTexts \}\)/);
+  assert.match(runner, /if \(!commentText\)[\s\S]*Repeated or off-topic comment skipped/);
+});
+
 test('Runner persists bot post fingerprints before publishing and serializes bot automation', () => {
   assert.match(runner, /postHashes: \(Array\.isArray\(parse\(d\.postHashes, \[\]\)\)/);
   assert.match(runner, /postedTexts: \(Array\.isArray\(parse\(d\.postedTexts, \[\]\)\)/);
