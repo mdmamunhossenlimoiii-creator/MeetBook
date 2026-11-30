@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BOTS } from '../js/bots-data.js';
-import { filterRelevantPostIdeas, relevance, makeComment } from '../js/bots-brain.js';
+import { filterRelevantPostIdeas, relevance, makeComment, selectSafeCommentText } from '../js/bots-brain.js';
 
 test('every built-in English and Bengali post template matches its own role topics', () => {
   for (const bot of BOTS) {
@@ -27,6 +27,24 @@ test('specialist post ideas are accepted only for the matching character role', 
   }
   const scienceBot = BOTS.find((item) => item.id === 'bot_05');
   assert.deepEqual(filterRelevantPostIdeas(scienceBot, ['Celebrity gossip about a TV show']), []);
+});
+
+
+test('generated comments must be relevant and not repeat recent comments', () => {
+  const bot = BOTS.find((item) => item.id === 'bot_05');
+  const fallback = 'A fascinating science fact worth learning.';
+  const relevant = 'Octopuses have three hearts and use their arms to explore.';
+  assert.equal(selectSafeCommentText({ bot, candidate: relevant, fallback, used: [] }), relevant);
+
+  const offTopic = 'Recipe tips about cooking pasta and spices.';
+  assert.equal(selectSafeCommentText({ bot, candidate: offTopic, fallback, used: [] }), fallback);
+
+  const prior = 'Octopuses have three hearts and use their arms to explore the world.';
+  const nearDuplicate = 'Octopuses have three hearts and use their arms to explore the ocean.';
+  assert.equal(selectSafeCommentText({ bot, candidate: nearDuplicate, fallback, used: [prior] }), fallback);
+
+  assert.equal(selectSafeCommentText({ bot, candidate: offTopic, fallback, used: [fallback] }), null,
+    'skip rather than repeat the fallback template');
 });
 
 test('specialist comments use the detected role topic instead of a generic fallback', () => {
