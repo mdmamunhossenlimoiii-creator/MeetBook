@@ -313,6 +313,20 @@ export function filterRelevantPostIdeas(bot, ideas) {
   });
 }
 
+/**
+ * Keep generated comments relevant and fresh. A role-safe template is the fallback;
+ * if that template has also become repetitive, stay silent instead of posting.
+ */
+export function selectSafeCommentText({ bot, candidate, fallback, used = [] } = {}) {
+  const generated = String(candidate || '').trim();
+  const safeFallback = String(fallback || '').trim();
+  if (generated && relevance(bot, generated) > 0 && !isDuplicatePostText(generated, used)) {
+    return generated;
+  }
+  if (!safeFallback || isDuplicatePostText(safeFallback, used)) return null;
+  return safeFallback;
+}
+
 // ---------------------------------------------------------------- comments
 // post = { text, image?, authorName? }. used = normalized comment texts this bot already wrote (any post)
 // plus those already on this post. Returns null when no safe, fresh comment exists (better silent than spam).
