@@ -22,7 +22,7 @@ import { createHash } from 'node:crypto';
 // Env: BOT_RUNNER_EMAIL, BOT_RUNNER_PASSWORD (secrets), BOT_POSTS, BOT_COMMENTS (optional),
 //      DRY_RUN=1 (print only), AUTH_URL / FS_URL (override endpoints, used by tests).
 import { BOTS, isBotId, botProfileRoleIssues } from '../js/bots-data.js';
-import { makeComment, pickReaction, chatReply, nextPostText, relevance, normalize, isDuplicatePostText, filterRelevantPostIdeas } from '../js/bots-brain.js';
+import { makeComment, pickReaction, chatReply, nextPostText, relevance, normalize, isDuplicatePostText, filterRelevantPostIdeas, selectSafeCommentText } from '../js/bots-brain.js';
 import { firebaseConfig } from '../js/firebase-config.js';
 import { createClient, eq, and, toFields } from './lib/firestore-rest.mjs';
 import { generateSmartBotText, SMART_BOT_IDS, updateSmartBotMemory } from './lib/gemini.mjs';
@@ -406,7 +406,13 @@ async function main() {
       if (!baseComment) continue;
       if (!DRY && await fs.get(`posts/${post.id}/comments/${bot.id}`)) continue;
       if (!(await reserveBotAction(bot))) continue;
-      const c = { ...baseComment, text: DRY ? baseComment.text : await generateText({ bot, kind: 'comment', source: post.text, fallback: baseComment.text }) };
+      const generatedComment = DRY ? baseComment.text : await generateText({ bot, kind: 'comment', source: post.text, fallback: baseComment.text });
+      const commentText = selectSafeCommentText({ bot, candidate: generatedComment, fallback: baseComment.text, used: usedTexts });
+      if (!commentText) {
+        console.log(`Repeated or off-topic comment skipped for ${bot.name}.`);
+        continue;
+      }
+      const c = { ...baseComment, text: commentText };
       const created = await createComment(bot, post.id, c.text);
       if (!created) continue;
       spend(st, bot); stats.comments++; engaged++;
