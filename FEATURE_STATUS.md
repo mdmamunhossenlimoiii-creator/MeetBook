@@ -19,21 +19,22 @@ This document records repository source status and CI evidence only. Passing CI 
 
 ## Latest automated verification
 
-- **Current feature branch head:** `601f1a7ab6d3e369559cf625fd684fea8746fd62`.
-- **Current full CI run:** [run #522](https://github.com/mdmamunhossenlimoiii-creator/MeetBook/actions/runs/45545078725) completed successfully on this exact head:
-  - Unit: **454/454 passed**, 0 failures, 0 skipped; import check passed.
+- **Latest fully verified feature implementation commit:** `b67ab1959358bb3532642785cd464ae8e7beef85` (2026-12-01).
+- **GitHub Actions run #528** ([run details](https://github.com/mdmamunhossenlimoiii-creator/MeetBook/actions/runs/46570228667)) completed successfully on that exact commit. It was a push run associated with PR #16:
+  - Unit: **457/457 passed**, 0 failed, 0 skipped.
+  - Import check: **0 problems**.
   - Browser/Admin smoke: **51 checks passed**.
-  - Real Firestore Emulator: **4,148 cases, 0 mismatches**; Runner negative-security scenarios passed.
-- The current unit suite includes the new specialist-topic vocabulary, role-specific English/Bengali post relevance, owner-idea filtering and specialist-comment regressions, alongside the existing bot identity, AI transparency, privacy, quota, duplicate-post, memory and Worker unit coverage.
-- Earlier runs #512–#521 caught incomplete topic coverage while the new regression was being built (quote wording, instrument, movie genres, houseplant care, Bengali study/gadget/news wording). Those cases were corrected; the first complete current-head run is #522.
-- PR #2 is closed and merged. Its head commit `8fa21b8e0ae9658683721629ebd8132b2707acf6` has three completed successful checks from run [43384231456](https://github.com/mdmamunhossenlimoiii-creator/MeetBook/actions/runs/43384231456): unit, browser and rules-emulator.
-- PR #16 remains the active implementation record. Compared with `main`, its feature branch is **270 commits ahead and 1 behind**, so GitHub reports the PR non-mergeable. It remains Draft; no branch rebase or PR merge was performed.
-- PR #19 is a separate Draft integration candidate at `b76df3bfdd789ac678e03961eaa8d41e72461ab4`; it is mergeable according to GitHub but does not contain the current feature-branch specialist-topic and latest code changes. Do not treat it as synchronized or as a substitute for PR #16.
-- CI mocks Gemini and Worker services; it does not call the real Gemini API, use production Firebase, or deploy Cloudflare. The Worker unit tests pass, but the Worker and Durable Object migration remain source-only.
-- The repository reports GitHub Pages enabled, but the Pages API endpoint and public site URL could not be verified in this review. The expected hostname in source configuration is not proof of a successful deployment.
-- The local runtime cannot resolve `github.com`, so no local clone/test run is claimed; the current evidence is the completed GitHub Actions run above.
-- Main-branch Bot Chat Run #30's actual dispatch inputs and step-level error log remain unavailable; its mode and root cause are unverified.
-- CI/emulator results are not live production evidence. No live Firebase Runner sign-in, user-initiated bot reply, consent-gated public engagement, real Gemini API request, Cloudflare upload, Firebase Console change, production Rules publish, or GitHub Pages deployment has been performed.
+  - Firestore Emulator: **4,148 cases, 0 mismatches**; Runner negative-security scenarios passed.
+  - All three jobs (unit, browser, rules-emulator) completed with success. Their job logs were inspected.
+- Runs #526 and #527 had a stale source-regression assertion expecting the pre-filter comment assignment. Commit `b67ab19` aligned that assertion with the current generated-comment filtering path; run #528 verifies the corrected test. The reported failures were test-expectation mismatches, not a failing runtime assertion.
+- PR #2 is closed and merged. Its head commit `8fa21b8e0ae9658683721629ebd8132b2707acf6` has three successful jobs in run #204 ([run details](https://github.com/mdmamunhossenlimoiii-creator/MeetBook/actions/runs/43384231456)): unit, browser and rules-emulator.
+- At this verification point, PR #16 was Open/Draft and GitHub reported it non-mergeable. The feature branch compared with `main` as **284 commits ahead and 1 behind**; do not rebase or merge without a separate owner decision.
+- PR #19 remains a separate Draft integration candidate at `b76df3bfdd789ac678e03961eaa8d41e72461ab4`. It is not synchronized with the current feature implementation and must not be treated as a substitute for PR #16.
+- The unit suite includes role-specific English/Bengali template relevance, specialist post-idea filtering, generated-comment relevance/freshness, identity/AI-disclosure checks, privacy, quota, duplicate-post, memory and Worker tests.
+- CI uses an isolated `demo-meetbook` Firestore Emulator and mocked Gemini/Worker services. It does **not** call the real Gemini API, use production Firebase, deploy Cloudflare, or verify Cloudinary uploads.
+- The GitHub Pages settings endpoint is not available through the current GitHub connection, so the actual public URL and deployment behavior remain unverified.
+- Historical Bot Chat Run #30's full dispatch inputs and step-level logs remain unavailable in this review; no live reply has been verified.
+- No live Firebase Runner sign-in, user-initiated reply, consent-gated public engagement, real Gemini API request, Cloudflare upload, production Rules publication, or GitHub Pages deployment has been performed.
 
 ## Release decision
 

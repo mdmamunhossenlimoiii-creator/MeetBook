@@ -34,14 +34,20 @@
 - A SQLite-backed Durable Object keyed by Firebase UID enforces at most 20 valid image uploads per rolling 24 hours plus a 5-second cooldown. It reserves quota atomically; missing/unavailable limiter storage blocks the upload. This is per-user protection, not a replacement for Cloudflare's outer abuse/rate controls.
 - The Worker and its Durable Object migration are source-only until the owner deploys them. Cloudinary credentials remain Worker secrets; imageUploadEndpoint stays blank until the deployed URL is verified. The configured Pages origin must be confirmed against the actual site hostname.
 
+## Generated-comment relevance and freshness — 2026-12-01
+
+- Generated comments are accepted only when keyword/topic relevance is positive for the bot's canonical interests and the candidate is not an exact/near duplicate of that bot's recent comment history.
+- An off-topic or repetitive candidate falls back to the role-selected template only when that fallback is also fresh; otherwise the Runner skips the comment rather than repeating it.
+- Regression tests cover a relevant generated comment, an off-topic candidate, a near-duplicate candidate, and the case where the fallback is already used.
+- This is a conservative keyword/template filter, not semantic moderation; it cannot guarantee that every generated comment is contextually appropriate.
+
 ## Required verification before release
 
-- The persistent duplicate-post fingerprint guard and its exact/near-duplicate regression were added on 2026-11-20. This feature-branch head has no confirmed CI result yet; the latest full CI evidence available is on PR #19 before this change.
-
-- Unit/static tests, permission matrix, browser smoke tests, and Firestore Emulator suite must pass on the updated pull request.
-- Run a dedicated integration test with a real isolated MeetBook staging project before any production enablement. Main-branch Bot Chat Run #30's visible summary showed exit code 1, but the actual dispatch input and step-level error log were not available; its mode and root cause remain unverified. The feature branch handles optional `botMemories` permission failures non-fatally and includes a regression test, but this has not been confirmed as Run #30's cause. No live reply is verified.
+- Feature implementation commit `b67ab1959358bb3532642785cd464ae8e7beef85` passed GitHub Actions run #528 on 2026-12-01: **457/457 unit tests**, 0 failures/skips; import check **0 problems**; **51 Browser/Admin checks**; and **4,148 Firestore Emulator cases with 0 mismatches**. All three jobs completed successfully and their logs were inspected.
+- Runs #526 and #527 failed because a source-regression assertion still expected the old pre-filter comment assignment. Commit `b67ab19` corrected the assertion to match the sanitized `commentText` assignment; run #528 passed. Keep all checks green on any later feature-branch head.
+- Run a dedicated integration test with a real isolated MeetBook staging project before any production enablement. Historical Bot Chat Run #30's full dispatch inputs and step-level logs remain unavailable, so its previously reported optional-memory 403 diagnosis is not independently verified here. Run #31 was a dry-run and is not a live reply test.
 - Firestore transaction-backed rolling-window quotas and cooldowns are implemented and CI/emulator-tested. Isolated live staging verification and concurrency review remain required before exposing automated activity to users.
-
+- CI mocks Gemini and Worker services and uses a demo Firestore Emulator; it is not evidence of a real Gemini request, production Firebase authorization, deployed Cloudflare Worker, or live upload.
 
 ## Identity override protection — 2026-11-25
 - Built-in bot IDs have fixed fictional name, username and bio in addition to canonical role emoji, personality and interests. Explicit stored overrides are treated as mismatches; missing legacy fields fall back to built-in values.
