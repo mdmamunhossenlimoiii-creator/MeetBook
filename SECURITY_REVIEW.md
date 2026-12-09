@@ -64,3 +64,11 @@
 - Only built-in bot publicProfiles are rebuilt by the migration; source user documents and human profiles remain untouched until an owner-approved audit.
 ## Role relevance enforcement — 2026-11-25
 - Custom post ideas are accepted only when topic detection matches the bot's canonical interests; duplicate ideas are removed. Generated posts that do not match the bot's topics fall back to the approved role template. Comment selection continues to require positive relevance.
+
+## Monitor verification correction — 2026-12-09
+
+- The latest exact-head automated run is #530 on `87f4bf5f65ad4e2674193bdb2d6715efec9ca482` (2026-12-03), not run #528. Run #530 completed all three jobs successfully: 457/457 unit tests, 0 import problems, Browser/Admin job success (51 checks recorded), and Firestore Rules Emulator job success (4,148 cases, 0 mismatches recorded). See https://github.com/mdmamunhossenlimoiii-creator/MeetBook/actions/runs/47028993224.
+- No newer push run or branch commit was found through 2026-12-09. This docs-only update has not yet received its own CI run. Do not treat mocked/emulator CI as live staging verification.
+- The feature branch currently has GitHub branch protection disabled (`protected: false`) and no required status checks. No protection settings were changed by this monitor; owner should decide whether to require checks before accepting future changes.
+- PR #2 remains merged; run #204 on its head completed successfully for unit, browser, and rules-emulator jobs.
+- Release still requires isolated staging with real Firebase Runner authorization, user-consent checks, Gemini requests, Cloudinary uploads through a deployed Worker/Durable Object, and verified Pages origin. Existing privacy, live-profile audit, public media, and owner configuration limitations remain as documented above.
