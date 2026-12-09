@@ -70,3 +70,14 @@ No credentials or secrets are requested or added here. No Firebase or production
 ## Role-relevant post idea enforcement — 2026-11-25
 - Owner-supplied English/Bengali post ideas are filtered through the bot's canonical topic interests; unrelated and duplicate ideas are ignored and the built-in role templates are used when no custom idea passes.
 - Generated post text is checked against the bot's interests before publication; off-topic generations fall back to the approved role template. Comments already require a positive topic relevance score.
+
+## Monitor correction — 2026-12-09
+
+This section supersedes older verification dates and counts above.
+
+- Active feature branch head: `87f4bf5f65ad4e2674193bdb2d6715efec9ca482` (last repository commit: 2026-12-03). No newer feature-branch push or workflow run was found through 2026-12-09.
+- Exact-head GitHub Actions run #530 completed successfully on 2026-12-03: Unit **457/457 passed** (0 failed, 0 skipped); import check **0 problems**; Browser/Admin job succeeded (51 checks recorded); Firestore Rules Emulator job succeeded (4,148 cases, 0 mismatches recorded). All three jobs and their steps completed successfully. This is emulator/mock CI, not live Firebase, Gemini, Cloudflare, Cloudinary, or Pages E2E evidence.
+- PR #16 remains Open/Draft/non-mergeable at the exact head above. The feature branch currently reports `protected: false` and no required status checks. This monitor did not alter branch protection; owner review is needed to decide whether protection is required.
+- PR #2 is Closed/Merged. Its exact-head run #204 completed successfully: unit, browser, and rules-emulator jobs all succeeded.
+- No source code was changed in this monitor. This documentation correction does not itself have a subsequent CI run yet.
+- All owner-only release blockers remain: verify the dedicated MeetBook Firebase project, Auth providers/domains, first Super Admin, App Check decision and production Rules publication; audit all 23 live bot documents and consent/profile projections; decide minimal public-directory discoverability; decide whether public Cloudinary delivery is acceptable; deploy and configure the Cloudflare Worker/Durable Object and outer abuse controls; verify the Pages origin/endpoint; and complete isolated live Runner/Gemini/chat/upload staging tests. The historical Bot Chat Run #30 dispatch inputs and full step logs remain unavailable; Run #31 was dry-run only.
